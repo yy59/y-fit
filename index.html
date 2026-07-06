@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Y FIT 增肌减脂计算器</title>
+  <style>
+    :root {
+      --bg: #f6f7f3;
+      --panel: #ffffff;
+      --ink: #202420;
+      --muted: #606a61;
+      --line: #dce2d8;
+      --green: #237b4b;
+      --green-2: #e8f4eb;
+      --red: #b84b43;
+      --blue: #2f6f9f;
+      --amber: #b36b1e;
+      --shadow: 0 10px 28px rgba(38, 48, 36, 0.09);
+      --radius: 8px;
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(246, 247, 243, 0.98), rgba(246, 247, 243, 0.98)),
+        repeating-linear-gradient(90deg, rgba(35, 123, 75, 0.05) 0 1px, transparent 1px 88px);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 8px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      color: #fff;
+      background: var(--green);
+      border-radius: 8px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      gap: 18px;
+      padding-top: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .input-panel {
+      position: sticky;
+      top: 16px;
+      padding: 18px;
+    }
+
+    .panel h2,
+    .panel h3 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .panel h2 {
+      font-size: 20px;
+    }
+
+    .panel h3 {
+      font-size: 17px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    label,
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 9px 10px;
+      border: 1px solid #cbd4c8;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(35, 123, 75, 0.14);
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 4px;
+      border: 1px solid #cbd4c8;
+      border-radius: 7px;
+      background: #eef2ea;
+    }
+
+    .segmented input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented span {
+      display: grid;
+      place-items: center;
+      min-height: 35px;
+      border-radius: 5px;
+      color: var(--muted);
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .segmented input:checked + span {
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 5px 14px rgba(35, 123, 75, 0.2);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      min-height: 28px;
+      accent-color: var(--green);
+    }
+
+    .hint {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .btn {
+      display: inline-grid;
+      grid-auto-flow: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid #c7d2c3;
+      border-radius: 6px;
+      color: var(--ink);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .btn.primary {
+      color: #fff;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: minmax(130px, auto) 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .generate-btn {
+      min-height: 44px;
+    }
+
+    .status-text {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .content {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      min-height: 116px;
+      padding: 15px;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .metric .name {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .metric .value {
+      margin-top: 10px;
+      font-size: clamp(25px, 3.8vw, 36px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .metric .unit {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .band {
+      padding: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      color: var(--green);
+      background: var(--green-2);
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .macro {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfa;
+    }
+
+    .macro strong {
+      display: block;
+      font-size: 26px;
+      letter-spacing: 0;
+    }
+
+    .macro span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .note-list {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .note-list li {
+      padding-left: 13px;
+      border-left: 3px solid #c9d7c4;
+    }
+
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .meal {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      min-height: 270px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .meal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      background: #f0f5ec;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .meal-title {
+      min-width: 0;
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .meal-kcal {
+      color: var(--green);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .meal-macros {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .meal-macros div {
+      padding: 10px 12px;
+      border-right: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meal-macros div:last-child {
+      border-right: 0;
+    }
+
+    .meal-macros strong {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink);
+      font-size: 17px;
+    }
+
+    .ingredients {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .ingredients th,
+    .ingredients td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #edf1ea;
+      text-align: left;
+      font-size: 13px;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    .ingredients th {
+      color: var(--muted);
+      background: #fbfcfa;
+      font-size: 12px;
+    }
+
+    .ingredients td:last-child,
+    .ingredients th:last-child {
+      text-align: right;
+      width: 90px;
+    }
+
+    .prep {
+      padding: 11px 14px 13px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      background: #fbfcfa;
+    }
+
+    .food-db {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .food-col {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfa;
+      min-width: 0;
+    }
+
+    .food-col strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .food-col span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .warn {
+      color: #6f3f09;
+      background: #fff7e8;
+      border-color: #ead1a9;
+    }
+
+    .error {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      color: #78251f;
+      background: #fdeceb;
+      border: 1px solid #ecc5c2;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1080px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .input-panel {
+        position: static;
+      }
+
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        padding: 14px;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .btn {
+        flex: 1;
+      }
+
+      .action-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid,
+      .summary,
+      .macro-grid,
+      .meal-grid,
+      .food-db {
+        grid-template-columns: 1fr;
+      }
+
+      .slider-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .slider-row strong {
+        justify-self: start;
+      }
+
+      .metric {
+        min-height: 96px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .app {
+        padding: 0;
+      }
+
+      .toolbar,
+      .input-panel {
+        display: none;
+      }
+
+      .shell {
+        display: block;
+      }
+
+      .panel,
+      .metric {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">Y</div>
+        <div>
+          <h1>Y FIT</h1>
+          <p class="subtitle">增肌减脂热量、宏量营养和生重食材方案</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn" type="button" id="copyBtn" title="复制当前方案">复制方案</button>
+        <button class="btn primary" type="button" id="printBtn" title="打印或另存为 PDF">打印方案</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <section class="panel input-panel" aria-label="输入会员信息">
+        <h2>会员信息</h2>
+        <div class="form-grid">
+          <label>
+            性别
+            <select id="sex">
+              <option value="male">男</option>
+              <option value="female">女</option>
+            </select>
+          </label>
+
+          <label>
+            年龄
+            <input id="age" type="number" min="14" max="85" step="1" value="30" />
+          </label>
+
+          <label>
+            身高 cm
+            <input id="height" type="number" min="130" max="230" step="1" value="175" />
+          </label>
+
+          <label>
+            体重 kg
+            <input id="weight" type="number" min="35" max="220" step="0.1" value="75" />
+          </label>
+
+          <div class="field wide">
+            <span>目标方向</span>
+            <div class="segmented">
+              <label>
+                <input type="radio" name="goal" value="cut" checked />
+                <span>减脂</span>
+              </label>
+              <label>
+                <input type="radio" name="goal" value="bulk" />
+                <span>增肌</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field wide">
+            <span>计划方式</span>
+            <div class="segmented">
+              <label>
+                <input type="radio" name="planMode" value="target" checked />
+                <span>填目标体重</span>
+              </label>
+              <label>
+                <input type="radio" name="planMode" value="duration" />
+                <span>填计划周期</span>
+              </label>
+            </div>
+          </div>
+
+          <label id="targetWrap">
+            目标体重 kg
+            <input id="targetWeight" type="number" min="35" max="220" step="0.1" value="70" />
+          </label>
+
+          <label id="weeksWrap">
+            计划周期 周
+            <input id="weeks" type="number" min="2" max="52" step="1" value="12" />
+          </label>
+
+          <label class="wide">
+            每周力量训练次数
+            <div class="slider-row">
+              <input id="trainingDays" type="range" min="3" max="5" step="1" value="4" />
+              <strong id="trainingDaysText">4 次</strong>
+            </div>
+          </label>
+
+          <label class="wide">
+            餐次数量
+            <select id="mealCount">
+              <option value="auto">自动推荐</option>
+              <option value="3">3 餐</option>
+              <option value="4">4 餐</option>
+              <option value="5">5 餐</option>
+            </select>
+          </label>
+
+          <label>
+            蛋白质食材
+            <select id="proteinChoice"></select>
+          </label>
+
+          <label>
+            碳水食材
+            <select id="carbChoice"></select>
+          </label>
+
+          <label class="wide">
+            脂肪食材
+            <select id="fatChoice"></select>
+          </label>
+
+          <div class="action-row wide">
+            <button class="btn primary generate-btn" type="button" id="generateBtn">生成方案</button>
+            <span class="status-text" id="generateStatus">填写后点击生成方案。</span>
+          </div>
+        </div>
+
+        <div class="error" id="errorBox"></div>
+        <p class="hint">训练消耗按普通健身人估算：日常活动系数 1.35，每次力量训练约 60 分钟，中等强度 5.5 MET，再摊到每天。食材重量为烹饪前生重。</p>
+      </section>
+
+      <section class="content">
+        <div class="summary" aria-label="核心结果">
+          <article class="metric">
+            <div class="name">BMI</div>
+            <div class="value" id="bmiValue">--</div>
+            <div class="unit" id="bmiText">--</div>
+          </article>
+          <article class="metric">
+            <div class="name">基础代谢 BMR</div>
+            <div class="value" id="bmrValue">--</div>
+            <div class="unit">kcal / 天</div>
+          </article>
+          <article class="metric">
+            <div class="name">维持热量 TDEE</div>
+            <div class="value" id="tdeeValue">--</div>
+            <div class="unit" id="trainingText">含训练均摊</div>
+          </article>
+          <article class="metric">
+            <div class="name">目标摄入</div>
+            <div class="value" id="targetCalories">--</div>
+            <div class="unit" id="calorieNote">kcal / 天</div>
+          </article>
+        </div>
+
+        <section class="panel band">
+          <div class="section-head">
+            <div>
+              <h2>营养分配</h2>
+              <p class="hint" id="planSummary">--</p>
+            </div>
+            <span class="tag" id="paceTag">--</span>
+          </div>
+
+          <div class="macro-grid">
+            <div class="macro">
+              <span>蛋白质</span>
+              <strong id="proteinValue">--</strong>
+              <span id="proteinNote">g / 天</span>
+            </div>
+            <div class="macro">
+              <span>碳水</span>
+              <strong id="carbValue">--</strong>
+              <span>g / 天</span>
+            </div>
+            <div class="macro">
+              <span>脂肪</span>
+              <strong id="fatValue">--</strong>
+              <span>g / 天</span>
+            </div>
+          </div>
+
+          <ul class="note-list" id="coachingNotes"></ul>
+        </section>
+
+        <section class="panel band">
+          <div class="section-head">
+            <div>
+              <h2>一日餐食</h2>
+              <p class="hint" id="mealSummary">--</p>
+            </div>
+            <span class="tag" id="mealTag">--</span>
+          </div>
+          <div class="meal-grid" id="mealGrid"></div>
+        </section>
+
+        <section class="panel band">
+          <div class="section-head">
+            <div>
+              <h2>常用食材库</h2>
+              <p class="hint">用于本程序估算，营养数据按每 100g 可食生重或包装常见值取近似值。</p>
+            </div>
+          </div>
+          <div class="food-db" id="foodDb"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const foods = {
+      protein: [
+        { name: "鸡胸肉", group: "鸡肉", kcal: 120, p: 23, c: 0, f: 2.5 },
+        { name: "去皮鸡腿肉", group: "鸡肉", kcal: 125, p: 19, c: 0, f: 5 },
+        { name: "鸡翅中", group: "鸡肉", kcal: 194, p: 17, c: 0, f: 12 },
+        { name: "鸡胗", group: "鸡肉", kcal: 118, p: 19, c: 2, f: 2.8 },
+        { name: "牛里脊", group: "牛肉", kcal: 134, p: 22, c: 0, f: 4 },
+        { name: "牛腱子", group: "牛肉", kcal: 142, p: 21, c: 0, f: 5 },
+        { name: "牛肩肉", group: "牛肉", kcal: 180, p: 20, c: 0, f: 10 },
+        { name: "牛腩", group: "牛肉", kcal: 332, p: 17, c: 0, f: 29 },
+        { name: "肥牛卷", group: "牛肉", kcal: 390, p: 12, c: 0, f: 37 },
+        { name: "猪里脊", group: "猪肉", kcal: 143, p: 21, c: 0, f: 6 },
+        { name: "猪后腿瘦肉", group: "猪肉", kcal: 150, p: 20, c: 0, f: 7 },
+        { name: "猪梅花肉", group: "猪肉", kcal: 242, p: 17, c: 0, f: 18 },
+        { name: "五花肉", group: "猪肉", kcal: 518, p: 9, c: 0, f: 53 },
+        { name: "猪肘子", group: "猪肉", kcal: 248, p: 18, c: 0, f: 19 },
+        { name: "猪排骨", group: "猪肉", kcal: 278, p: 16, c: 0, f: 23 },
+        { name: "龙利鱼/巴沙鱼", group: "鱼虾", kcal: 90, p: 18, c: 0, f: 2 },
+        { name: "鳕鱼", group: "鱼虾", kcal: 82, p: 18, c: 0, f: 0.7 },
+        { name: "三文鱼", group: "鱼虾", kcal: 208, p: 20, c: 0, f: 13 },
+        { name: "金枪鱼", group: "鱼虾", kcal: 116, p: 24, c: 0, f: 1 },
+        { name: "虾仁", group: "鱼虾", kcal: 95, p: 20, c: 1, f: 1 },
+        { name: "鸡蛋", group: "蛋奶豆", kcal: 143, p: 13, c: 1, f: 10 },
+        { name: "北豆腐", group: "蛋奶豆", kcal: 116, p: 10, c: 3, f: 7 },
+        { name: "希腊酸奶", group: "蛋奶豆", kcal: 73, p: 10, c: 4, f: 2 }
+      ],
+      carb: [
+        { name: "大米", group: "谷物", kcal: 346, p: 7, c: 77, f: 1 },
+        { name: "糙米", group: "谷物", kcal: 332, p: 8, c: 73, f: 2.7 },
+        { name: "小米", group: "谷物", kcal: 361, p: 9, c: 75, f: 3 },
+        { name: "燕麦", group: "谷物", kcal: 367, p: 13, c: 60, f: 7 },
+        { name: "红薯", group: "薯类", kcal: 86, p: 1.6, c: 20, f: 0.1 },
+        { name: "紫薯", group: "薯类", kcal: 82, p: 1.9, c: 18, f: 0.2 },
+        { name: "土豆", group: "薯类", kcal: 77, p: 2, c: 17, f: 0.1 },
+        { name: "山药", group: "薯类", kcal: 57, p: 1.9, c: 12, f: 0.2 },
+        { name: "玉米", group: "粗粮", kcal: 112, p: 4, c: 22, f: 1.2 },
+        { name: "馒头", group: "面食", kcal: 223, p: 7, c: 47, f: 1 },
+        { name: "面条", group: "面食", kcal: 350, p: 11, c: 72, f: 1.5 },
+        { name: "意面", group: "面食", kcal: 350, p: 12, c: 72, f: 1.5 },
+        { name: "全麦面包", group: "面食", kcal: 247, p: 9, c: 41, f: 4 },
+        { name: "香蕉", group: "水果", kcal: 89, p: 1.1, c: 23, f: 0.3 }
+      ],
+      fat: [
+        { name: "橄榄油", group: "油脂", kcal: 884, p: 0, c: 0, f: 100 },
+        { name: "菜籽油", group: "油脂", kcal: 884, p: 0, c: 0, f: 100 },
+        { name: "亚麻籽油", group: "油脂", kcal: 884, p: 0, c: 0, f: 100 },
+        { name: "牛油果", group: "果实", kcal: 160, p: 2, c: 9, f: 15 },
+        { name: "花生酱", group: "坚果", kcal: 588, p: 25, c: 20, f: 50 },
+        { name: "杏仁", group: "坚果", kcal: 579, p: 21, c: 22, f: 50 },
+        { name: "核桃", group: "坚果", kcal: 654, p: 15, c: 14, f: 65 },
+        { name: "腰果", group: "坚果", kcal: 553, p: 18, c: 30, f: 44 },
+        { name: "芝麻酱", group: "坚果", kcal: 630, p: 19, c: 17, f: 55 }
+      ],
+      veg: [
+        { name: "西兰花", kcal: 34, p: 2.8, c: 7, f: 0.4 },
+        { name: "菠菜", kcal: 23, p: 2.9, c: 3.6, f: 0.4 },
+        { name: "番茄", kcal: 18, p: 0.9, c: 3.9, f: 0.2 },
+        { name: "黄瓜", kcal: 16, p: 0.7, c: 3.6, f: 0.1 },
+        { name: "胡萝卜", kcal: 41, p: 0.9, c: 10, f: 0.2 },
+        { name: "生菜", kcal: 15, p: 1.4, c: 2.9, f: 0.2 },
+        { name: "芦笋", kcal: 20, p: 2.2, c: 3.9, f: 0.1 }
+      ]
+    };
+
+    const mealNames = {
+      3: ["早餐", "午餐", "晚餐"],
+      4: ["早餐", "午餐", "加餐", "晚餐"],
+      5: ["早餐", "上午加餐", "午餐", "训练前后餐", "晚餐"]
+    };
+
+    const splits = {
+      3: [0.30, 0.35, 0.35],
+      4: [0.25, 0.30, 0.15, 0.30],
+      5: [0.20, 0.12, 0.28, 0.15, 0.25]
+    };
+
+    const vegCycle = ["西兰花", "菠菜", "番茄", "黄瓜", "胡萝卜", "生菜", "芦笋"];
+    const autoFoods = {
+      cut: {
+        protein: ["希腊酸奶", "鸡胸肉", "虾仁", "鳕鱼", "猪里脊"],
+        carb: ["燕麦", "大米", "红薯", "土豆", "玉米"],
+        fat: ["杏仁", "橄榄油", "牛油果", "菜籽油", "核桃"]
+      },
+      bulk: {
+        protein: ["鸡蛋", "牛腱子", "鸡胸肉", "三文鱼", "猪后腿瘦肉"],
+        carb: ["燕麦", "大米", "意面", "馒头", "土豆"],
+        fat: ["花生酱", "橄榄油", "杏仁", "牛油果", "芝麻酱"]
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let hasGenerated = false;
+    const formEls = ["sex", "age", "height", "weight", "targetWeight", "weeks", "trainingDays", "mealCount", "proteinChoice", "carbChoice", "fatChoice"];
+    formEls.forEach((id) => $(id).addEventListener("input", markDirty));
+    document.querySelectorAll("input[name='goal'], input[name='planMode']").forEach((el) => {
+      el.addEventListener("change", markDirty);
+    });
+    $("generateBtn").addEventListener("click", calculate);
+    $("printBtn").addEventListener("click", () => window.print());
+    $("copyBtn").addEventListener("click", copyPlan);
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function round(value, digits = 0) {
+      const scale = 10 ** digits;
+      return Math.round(value * scale) / scale;
+    }
+
+    function roundFood(value) {
+      return Math.max(0, Math.round(value / 5) * 5);
+    }
+
+    function getFood(name) {
+      return Object.values(foods).flat().find((item) => item.name === name);
+    }
+
+    function nutrientFor(food, grams) {
+      const factor = grams / 100;
+      return {
+        kcal: food.kcal * factor,
+        p: food.p * factor,
+        c: food.c * factor,
+        f: food.f * factor
+      };
+    }
+
+    function addNut(a, b) {
+      return {
+        kcal: a.kcal + b.kcal,
+        p: a.p + b.p,
+        c: a.c + b.c,
+        f: a.f + b.f
+      };
+    }
+
+    function selectedValue(name) {
+      return document.querySelector(`input[name='${name}']:checked`).value;
+    }
+
+    function populateFoodSelectors() {
+      fillFoodSelect("proteinChoice", "protein", "自动搭配蛋白质");
+      fillFoodSelect("carbChoice", "carb", "自动搭配碳水");
+      fillFoodSelect("fatChoice", "fat", "自动搭配脂肪");
+    }
+
+    function fillFoodSelect(selectId, category, autoText) {
+      const select = $(selectId);
+      const groups = foods[category].reduce((map, food) => {
+        const group = food.group || "常用";
+        if (!map[group]) map[group] = [];
+        map[group].push(food);
+        return map;
+      }, {});
+      select.innerHTML = `<option value="auto">${autoText}</option>` + Object.keys(groups).map((group) => {
+        const options = groups[group].map((food) => {
+          return `<option value="${food.name}">${food.name}｜${food.kcal}kcal/100g</option>`;
+        }).join("");
+        return `<optgroup label="${group}">${options}</optgroup>`;
+      }).join("");
+    }
+
+    function updateInputState() {
+      const trainingDays = Number($("trainingDays").value);
+      const planMode = selectedValue("planMode");
+      $("trainingDaysText").textContent = `${trainingDays} 次`;
+      $("targetWrap").style.display = planMode === "target" ? "grid" : "none";
+      $("weeksWrap").style.display = planMode === "duration" ? "grid" : "none";
+    }
+
+    function markDirty() {
+      updateInputState();
+      $("errorBox").style.display = "none";
+      $("generateStatus").textContent = hasGenerated ? "已修改，点击生成方案刷新结果。" : "填写后点击生成方案。";
+    }
+
+    function bmiText(bmi) {
+      if (bmi < 18.5) return "偏瘦";
+      if (bmi < 24) return "正常";
+      if (bmi < 28) return "超重";
+      return "肥胖";
+    }
+
+    function calcMealCount(calories, goal) {
+      if ($("mealCount").value !== "auto") return Number($("mealCount").value);
+      if (goal === "bulk" && calories >= 2600) return 5;
+      if (calories >= 2100) return 4;
+      return 3;
+    }
+
+    function validate(data) {
+      const errors = [];
+      if (data.age < 14 || data.age > 85) errors.push("年龄建议填写 14 到 85 岁。");
+      if (data.height < 130 || data.height > 230) errors.push("身高建议填写 130 到 230 cm。");
+      if (data.weight < 35 || data.weight > 220) errors.push("体重建议填写 35 到 220 kg。");
+      if (data.weeks < 2 || data.weeks > 52) errors.push("计划周期建议填写 2 到 52 周。");
+      if (data.planMode === "target") {
+        if (data.goal === "cut" && data.targetWeight >= data.weight) errors.push("减脂目标体重需要低于当前体重。");
+        if (data.goal === "bulk" && data.targetWeight <= data.weight) errors.push("增肌目标体重需要高于当前体重。");
+      }
+      return errors;
+    }
+
+    function calculate() {
+      const data = {
+        sex: $("sex").value,
+        age: Number($("age").value),
+        height: Number($("height").value),
+        weight: Number($("weight").value),
+        targetWeight: Number($("targetWeight").value),
+        weeks: Number($("weeks").value),
+        trainingDays: Number($("trainingDays").value),
+        goal: selectedValue("goal"),
+        planMode: selectedValue("planMode"),
+        proteinChoice: $("proteinChoice").value || "auto",
+        carbChoice: $("carbChoice").value || "auto",
+        fatChoice: $("fatChoice").value || "auto"
+      };
+
+      updateInputState();
+
+      if (data.planMode === "duration") {
+        const weeklyRate = data.goal === "cut" ? 0.006 : 0.0025;
+        const change = data.weight * weeklyRate * data.weeks;
+        data.targetWeight = data.goal === "cut" ? data.weight - change : data.weight + change;
+      } else {
+        const diff = Math.abs(data.targetWeight - data.weight);
+        const weeklyRate = data.goal === "cut" ? data.weight * 0.006 : data.weight * 0.0025;
+        data.weeks = clamp(Math.ceil(diff / Math.max(weeklyRate, 0.1)), 2, 52);
+      }
+
+      const errors = validate(data);
+      $("errorBox").style.display = errors.length ? "block" : "none";
+      $("errorBox").textContent = errors.join(" ");
+      if (errors.length) return;
+
+      const bmi = data.weight / ((data.height / 100) ** 2);
+      const bmr = data.sex === "male"
+        ? 10 * data.weight + 6.25 * data.height - 5 * data.age + 5
+        : 10 * data.weight + 6.25 * data.height - 5 * data.age - 161;
+      const trainingPerSession = 5.5 * 3.5 * data.weight / 200 * 60;
+      const trainingDaily = trainingPerSession * data.trainingDays / 7;
+      const tdee = bmr * 1.35 + trainingDaily;
+      const kgChange = Math.abs(data.targetWeight - data.weight);
+      const energyPerKg = data.goal === "cut" ? 7700 : 4500;
+      const rawAdjustment = kgChange * energyPerKg / (data.weeks * 7);
+      const adjustment = data.goal === "cut"
+        ? clamp(rawAdjustment, 300, 750)
+        : clamp(rawAdjustment, 150, 450);
+      const targetCalories = data.goal === "cut" ? tdee - adjustment : tdee + adjustment;
+      const safeCalories = Math.max(targetCalories, data.sex === "male" ? 1500 : 1200);
+
+      const protein = data.goal === "cut" ? data.weight * 2.0 : data.weight * 1.8;
+      let fat = data.goal === "cut" ? data.weight * 0.8 : data.weight * 0.9;
+      const minFatCalories = safeCalories * 0.2;
+      fat = Math.max(fat, minFatCalories / 9);
+      let carbs = (safeCalories - protein * 4 - fat * 9) / 4;
+      if (carbs < 80) {
+        carbs = 80;
+        fat = Math.max(35, (safeCalories - protein * 4 - carbs * 4) / 9);
+      }
+
+      const mealCount = calcMealCount(safeCalories, data.goal);
+      const meals = buildMeals({
+        goal: data.goal,
+        calories: safeCalories,
+        protein,
+        carbs,
+        fat,
+        mealCount,
+        proteinChoice: data.proteinChoice,
+        carbChoice: data.carbChoice,
+        fatChoice: data.fatChoice
+      });
+
+      renderSummary({
+        data,
+        bmi,
+        bmr,
+        tdee,
+        targetCalories: safeCalories,
+        adjustment,
+        protein,
+        carbs,
+        fat,
+        trainingPerSession,
+        trainingDaily,
+        mealCount,
+        meals
+      });
+    }
+
+    function buildMeals(plan) {
+      const names = mealNames[plan.mealCount];
+      const split = splits[plan.mealCount];
+
+      return split.map((ratio, index) => {
+        const proteinFood = chooseFood("protein", plan.proteinChoice, plan.goal, index);
+        const carbFood = chooseFood("carb", plan.carbChoice, plan.goal, index);
+        const fatFood = chooseFood("fat", plan.fatChoice, plan.goal, index);
+        const vegFood = getFood(vegCycle[index % vegCycle.length]);
+
+        const target = {
+          kcal: plan.calories * ratio,
+          p: plan.protein * ratio,
+          c: plan.carbs * ratio,
+          f: plan.fat * ratio
+        };
+
+        const vegGrams = plan.goal === "cut" ? 180 : 150;
+        const vegNut = nutrientFor(vegFood, vegGrams);
+        const proteinItems = [];
+        const highFatProtein = proteinFood.f / Math.max(proteinFood.p, 1) > 0.8;
+        let total = vegNut;
+
+        if (highFatProtein) {
+          const leanHelper = getFood(plan.goal === "cut" ? "鸡胸肉" : "牛腱子");
+          let selectedGrams = (target.f * 0.55 / proteinFood.f) * 100;
+          selectedGrams = roundFood(clamp(selectedGrams, 30, plan.goal === "cut" ? 90 : 130));
+          total = addNut(total, nutrientFor(proteinFood, selectedGrams));
+          proteinItems.push({ name: proteinFood.name, grams: selectedGrams, role: "蛋白/脂肪来源", food: proteinFood });
+
+          let helperGrams = (Math.max(target.p - total.p, 8) / leanHelper.p) * 100;
+          helperGrams = roundFood(helperGrams);
+          total = addNut(total, nutrientFor(leanHelper, helperGrams));
+          proteinItems.push({ name: leanHelper.name, grams: helperGrams, role: "补充瘦蛋白", food: leanHelper });
+        } else {
+          let proteinGrams = (Math.max(target.p - vegNut.p, 8) / proteinFood.p) * 100;
+          if (proteinFood.name === "鸡蛋") proteinGrams = Math.max(60, proteinGrams);
+          if (proteinFood.name === "希腊酸奶") proteinGrams = Math.max(180, proteinGrams);
+          proteinGrams = roundFood(proteinGrams);
+          total = addNut(total, nutrientFor(proteinFood, proteinGrams));
+          proteinItems.push({ name: proteinFood.name, grams: proteinGrams, role: "蛋白来源", food: proteinFood });
+        }
+
+        let carbGrams = (Math.max(target.c - total.c, 8) / carbFood.c) * 100;
+        carbGrams = roundFood(carbGrams);
+        total = addNut(total, nutrientFor(carbFood, carbGrams));
+
+        let fatGrams = 0;
+        if (target.f > total.f) {
+          fatGrams = ((target.f - total.f) / fatFood.f) * 100;
+        }
+        fatGrams = roundFood(fatGrams);
+        total = addNut(total, nutrientFor(fatFood, fatGrams));
+
+        return {
+          name: names[index],
+          title: `${names[index]}：${proteinFood.name} + ${carbFood.name}`,
+          target,
+          total,
+          prep: makePrep(proteinFood, carbFood, fatFood, vegFood),
+          ingredients: [
+            ...proteinItems,
+            { name: carbFood.name, grams: carbGrams, role: carbFood.group === "水果" ? "水果/碳水" : "主食来源", food: carbFood },
+            { name: fatFood.name, grams: fatGrams, role: "脂肪来源", food: fatFood },
+            { name: vegFood.name, grams: vegGrams, role: "蔬菜", food: vegFood }
+          ].filter((item) => item.grams > 0)
+        };
+      });
+    }
+
+    function chooseFood(category, choice, goal, index) {
+      if (choice && choice !== "auto") return getFood(choice);
+      const names = autoFoods[goal][category];
+      return getFood(names[index % names.length]);
+    }
+
+    function makePrep(proteinFood, carbFood, fatFood, vegFood) {
+      const proteinMethod = proteinFood.group === "鱼虾"
+        ? "鱼虾煎、蒸或水煮"
+        : proteinFood.group === "蛋奶豆"
+          ? "蛋奶豆按原食材称重后处理"
+          : "肉类少油煎、烤、蒸或水煮";
+      const carbMethod = ["谷物", "面食"].includes(carbFood.group)
+        ? "主食按生重称量后蒸煮"
+        : carbFood.group === "水果"
+          ? "水果按可食重量称量"
+          : "薯类或粗粮按生重称量后蒸烤";
+      const fatMethod = fatFood.group === "油脂"
+        ? "油脂最后称量加入"
+        : "脂肪来源单独称量或拌入";
+      return `${proteinMethod}，${carbMethod}，${vegFood.name}清炒、焯水或凉拌，${fatMethod}。`;
+    }
+
+    function renderSummary(result) {
+      const {
+        data,
+        bmi,
+        bmr,
+        tdee,
+        targetCalories,
+        adjustment,
+        protein,
+        carbs,
+        fat,
+        trainingPerSession,
+        trainingDaily,
+        mealCount,
+        meals
+      } = result;
+      const directionText = data.goal === "cut" ? "减脂" : "增肌";
+      const sign = data.goal === "cut" ? "-" : "+";
+      const pace = Math.abs(data.targetWeight - data.weight) / data.weeks;
+
+      $("bmiValue").textContent = round(bmi, 1);
+      $("bmiText").textContent = bmiText(bmi);
+      $("bmrValue").textContent = Math.round(bmr);
+      $("tdeeValue").textContent = Math.round(tdee);
+      $("targetCalories").textContent = Math.round(targetCalories);
+      $("trainingText").textContent = `每次约 ${Math.round(trainingPerSession)} kcal，均摊 ${Math.round(trainingDaily)} kcal / 天`;
+      $("calorieNote").textContent = `${directionText} ${sign}${Math.round(adjustment)} kcal / 天`;
+      $("proteinValue").textContent = `${Math.round(protein)}g`;
+      $("carbValue").textContent = `${Math.round(carbs)}g`;
+      $("fatValue").textContent = `${Math.round(fat)}g`;
+      $("proteinNote").textContent = data.goal === "cut" ? "约 2.0g/kg" : "约 1.8g/kg";
+      $("paceTag").textContent = `约 ${round(pace, 2)} kg / 周`;
+      $("mealTag").textContent = `推荐 ${mealCount} 餐`;
+      $("planSummary").textContent = `${directionText}方案：当前 ${round(data.weight, 1)} kg，阶段目标 ${round(data.targetWeight, 1)} kg，估算周期 ${data.weeks} 周。`;
+      $("mealSummary").textContent = `按每日 ${Math.round(targetCalories)} kcal 分成 ${mealCount} 餐，表内食材均为烹饪前生重。`;
+
+      const selectedProtein = !data.proteinChoice || data.proteinChoice === "auto" ? "自动搭配" : data.proteinChoice;
+      const selectedCarb = !data.carbChoice || data.carbChoice === "auto" ? "自动搭配" : data.carbChoice;
+      const selectedFat = !data.fatChoice || data.fatChoice === "auto" ? "自动搭配" : data.fatChoice;
+      const proteinFood = data.proteinChoice === "auto" ? null : getFood(data.proteinChoice);
+      const notes = [
+        `当前食材选择：蛋白质 ${selectedProtein}，碳水 ${selectedCarb}，脂肪 ${selectedFat}。`,
+        `训练频率按每周 ${data.trainingDays} 练估算，若日常步数很低，可把总热量下调 100 到 150 kcal。`,
+        data.goal === "cut"
+          ? "减脂期优先保证蛋白质和蔬菜，体重连续 2 周无变化时再小幅下调 100 到 150 kcal。"
+          : "增肌期目标是缓慢上升，腰围增长过快时先减少 100 到 150 kcal。", 
+        "本结果适合健康成年人做饮食规划参考；有疾病、孕期或特殊饮食限制时需要专业人士单独调整。"
+      ];
+      if (proteinFood && proteinFood.f / Math.max(proteinFood.p, 1) > 0.8) {
+        notes.splice(2, 0, `${proteinFood.name} 脂肪占比较高，程序已限制用量并补充瘦蛋白；减脂期建议控制频率或换瘦肉部位。`);
+      }
+      $("coachingNotes").innerHTML = notes.map((note) => `<li>${note}</li>`).join("");
+
+      $("mealGrid").innerHTML = meals.map(renderMeal).join("");
+      hasGenerated = true;
+      $("generateStatus").textContent = `已生成 ${directionText}方案。`;
+    }
+
+    function renderMeal(meal) {
+      const rows = meal.ingredients.map((item) => {
+        return `<tr><td>${item.name}</td><td>${item.role}</td><td>${item.grams}g</td></tr>`;
+      }).join("");
+      return `
+        <article class="meal">
+          <div class="meal-head">
+            <div class="meal-title">${meal.title}</div>
+            <div class="meal-kcal">${Math.round(meal.total.kcal)} kcal</div>
+          </div>
+          <div class="meal-macros">
+            <div>蛋白<strong>${Math.round(meal.total.p)}g</strong></div>
+            <div>碳水<strong>${Math.round(meal.total.c)}g</strong></div>
+            <div>脂肪<strong>${Math.round(meal.total.f)}g</strong></div>
+          </div>
+          <table class="ingredients">
+            <thead>
+              <tr><th>食材</th><th>用途</th><th>生重</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="prep">${meal.prep}</div>
+        </article>
+      `;
+    }
+
+    function renderFoodDb() {
+      const names = {
+        protein: "蛋白类",
+        carb: "主食类",
+        fat: "脂肪类",
+        veg: "蔬果类"
+      };
+      $("foodDb").innerHTML = Object.keys(foods).map((key) => {
+        const lines = foods[key].map((food) => {
+          return `${food.name}：${food.kcal}kcal，P${food.p}/C${food.c}/F${food.f}`;
+        }).join("<br>");
+        return `<div class="food-col"><strong>${names[key]}</strong><span>${lines}</span></div>`;
+      }).join("");
+    }
+
+    async function copyPlan() {
+      if (!document.querySelector(".meal")) {
+        alert("请先点击生成方案。");
+        return;
+      }
+      const text = [
+        "Y FIT 方案",
+        `BMI：${$("bmiValue").textContent}（${$("bmiText").textContent}）`,
+        `基础代谢：${$("bmrValue").textContent} kcal/天`,
+        `维持热量：${$("tdeeValue").textContent} kcal/天`,
+        `目标摄入：${$("targetCalories").textContent} kcal/天`,
+        `蛋白质：${$("proteinValue").textContent}，碳水：${$("carbValue").textContent}，脂肪：${$("fatValue").textContent}`,
+        $("planSummary").textContent,
+        "",
+        ...Array.from(document.querySelectorAll(".meal")).map((meal) => {
+          const title = meal.querySelector(".meal-title").textContent;
+          const kcal = meal.querySelector(".meal-kcal").textContent;
+          const ingredients = Array.from(meal.querySelectorAll("tbody tr")).map((row) => {
+            const cells = row.querySelectorAll("td");
+            return `${cells[0].textContent} ${cells[2].textContent}`;
+          }).join("，");
+          return `${title}（${kcal}）：${ingredients}`;
+        })
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copyBtn").textContent = "已复制";
+        setTimeout(() => $("copyBtn").textContent = "复制方案", 1400);
+      } catch (error) {
+        alert("当前浏览器不允许直接复制，可使用打印按钮另存为 PDF。");
+      }
+    }
+
+    populateFoodSelectors();
+    renderFoodDb();
+    markDirty();
+  </script>
+</body>
+</html>
